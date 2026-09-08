@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Kotoba Shokyuu 1 - 210 Soal</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: rgba(255,255,255,0.95);
+            border-radius: 25px;
+            padding: 35px 30px;
+            max-width: 750px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+        .container::before {
+            content: '';
+            display: block;
+            height: 6px;
+            background: linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3);
+            border-radius: 25px 25px 0 0;
+            margin: -35px -30px 20px -30px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .title { font-size: 18px; font-weight: 700; color: #1a1a2e; }
+        .title span { color: #e94560; }
+        .stats { display: flex; gap: 12px; font-size: 13px; font-weight: 600; color: #555; }
+        .stats div { background: #f0f0f0; padding: 3px 12px; border-radius: 20px; }
+        .stats .num { color: #e94560; font-size: 16px; }
+        .session-badge {
+            background: #e94560;
+            color: white;
+            padding: 5px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 700;
+            text-align: center;
+        }
+        .session-badge .sub { font-weight: 400; font-size: 12px; }
+        .session-badge.essay { background: #2ecc71; }
+        .progress-bar { width: 100%; height: 6px; background: #e0e0e0; border-radius: 10px; margin-bottom: 15px; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #e94560, #feca57); border-radius: 10px; transition: width 0.4s; width: 0%; }
+        .timer-container { text-align: center; margin-bottom: 12px; }
+        .timer {
+            display: inline-block;
+            font-size: 36px;
+            font-weight: 700;
+            color: #1a1a2e;
+            background: #f8f9fa;
+            padding: 2px 20px;
+            border-radius: 12px;
+            min-width: 70px;
+        }
+        .timer.warning { color: #e94560; animation: blink 0.8s infinite; }
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+        .question-number { font-size: 12px; color: #888; text-align: center; margin-bottom: 4px; }
+        .question-text {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1a1a2e;
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 18px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            min-height: 55px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .question-text .ind { color: #2c3e50; }
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        @media (max-width: 500px) { .options { grid-template-columns: 1fr; } }
+        .option-btn {
+            padding: 14px 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: #1a1a2e;
+            transition: all 0.3s;
+            text-align: center;
+            word-break: break-word;
+        }
+        .option-btn:hover:not(.disabled) {
+            border-color: #e94560;
+            background: #fff5f5;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(233,69,96,0.15);
+        }
+        .option-btn.correct { border-color: #2ecc71; background: #d4edda; color: #155724; }
+        .option-btn.wrong { border-color: #e74c3c; background: #f8d7da; color: #721c24; }
+        .option-btn.disabled { cursor: not-allowed; opacity: 0.7; }
+        .option-btn.show-correct { border-color: #2ecc71; background: #d4edda; }
+        .feedback {
+            text-align: center;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            font-weight: 600;
+            font-size: 15px;
+            display: none;
+            min-height: 42px;
+        }
+        .feedback.show { display: block; }
+        .feedback.correct { background: #d4edda; color: #155724; }
+        .feedback.wrong { background: #f8d7da; color: #721c24; }
+        .btn-next {
+            display: none;
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(90deg, #e94560, #c0392b);
+            color: white;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-next:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(233,69,96,0.35); }
+        .result-screen { display: none; text-align: center; padding: 15px 0; }
+        .result-screen .score-circle {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #e94560, #feca57);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            box-shadow: 0 10px 40px rgba(233,69,96,0.3);
+        }
+        .result-screen .score-circle .score-text { font-size: 42px; font-weight: 800; color: white; }
+        .result-screen .score-circle .score-text small { font-size: 18px; font-weight: 400; }
+        .result-screen h2 { font-size: 26px; color: #1a1a2e; margin-bottom: 5px; }
+        .result-screen p { color: #666; font-size: 15px; margin-bottom: 5px; }
+        .result-screen .wrong-list {
+            margin-top: 15px;
+            text-align: left;
+            background: #f8f9fa;
+            padding: 12px 16px;
+            border-radius: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .result-screen .wrong-list .item { padding: 5px 0; border-bottom: 1px solid #eee; font-size: 13px; }
+        .result-screen .wrong-list .item:last-child { border-bottom: none; }
+        .result-screen .wrong-list .session-divider {
+            font-weight: 700;
+            color: #e94560;
+            padding: 10px 0 5px 0;
+            border-bottom: 2px solid #e94560;
+            margin-bottom: 5px;
+        }
+        .btn-restart {
+            margin-top: 15px;
+            padding: 12px 40px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(90deg, #e94560, #c0392b);
+            color: white;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-restart:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(233,69,96,0.35); }
+        .start-screen { text-align: center; padding: 15px 0; }
+        .start-screen .icon { font-size: 60px; margin-bottom: 10px; }
+        .start-screen h1 { font-size: 24px; color: #1a1a2e; margin-bottom: 5px; }
+        .start-screen h1 span { color: #e94560; }
+        .start-screen p { color: #666; font-size: 15px; margin-bottom: 5px; }
+        .start-screen .rules {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 12px 18px;
+            margin: 12px 0 20px;
+            text-align: left;
+            font-size: 14px;
+            color: #555;
+        }
+        .start-screen .rules li { margin: 4px 0; list-style: none; }
+        .btn-start {
+            padding: 14px 50px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(90deg, #e94560, #c0392b);
+            color: white;
+            font-size: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-start:hover { transform: translateY(-3px); box-shadow: 0 10px 35px rgba(233,69,96,0.4); }
+        .hidden { display: none !important; }
+        .session-info {
+            text-align: center;
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 5px;
+        }
+        .session-transition {
+            text-align: center;
+            padding: 30px 20px;
+            background: #f8f9fa;
+            border-radius: 16px;
+            margin: 10px 0;
+        }
+        .session-transition .big-icon { font-size: 48px; }
+        .session-transition h3 { font-size: 24px; color: #1a1a2e; margin: 10px 0; }
+        .session-transition p { color: #666; font-size: 16px; }
+        .btn-continue {
+            margin-top: 15px;
+            padding: 12px 40px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(90deg, #e94560, #c0392b);
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-continue:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(233,69,96,0.35); }
+        .essay-input-area {
+            display: none;
+            margin-bottom: 15px;
+        }
+        .essay-input-area.show { display: block; }
+        .essay-input-area label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 6px;
+        }
+        .essay-input-area input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 22px;
+            font-weight: 500;
+            color: #1a1a2e;
+            background: white;
+            transition: border-color 0.3s;
+            outline: none;
+            font-family: 'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif;
+        }
+        .essay-input-area input:focus {
+            border-color: #e94560;
+            box-shadow: 0 0 0 3px rgba(233,69,96,0.15);
+        }
+        .essay-input-area input.correct { border-color: #2ecc71; background: #d4edda; }
+        .essay-input-area input.wrong { border-color: #e74c3c; background: #f8d7da; }
+        .essay-input-area input:disabled { cursor: not-allowed; opacity: 0.8; }
+        .btn-submit-essay {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(90deg, #2ecc71, #27ae60);
+            color: white;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 8px;
+        }
+        .btn-submit-essay:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(46,204,113,0.35);
+        }
+        .btn-submit-essay:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        .essay-hint { font-size: 13px; color: #999; margin-top: 4px; }
+        .hiragana-only-badge {
+            display: inline-block;
+            background: #3498db;
+            color: white;
+            font-size: 11px;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        .identitas-form {
+            text-align: center;
+            padding: 20px 0 10px 0;
+        }
+        .form-group {
+            margin-bottom: 14px;
+            text-align: left;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 4px;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            color: #1a1a2e;
+            background: white;
+            transition: border-color 0.3s;
+            outline: none;
+        }
+        .form-group input:focus {
+            border-color: #e94560;
+            box-shadow: 0 0 0 3px rgba(233,69,96,0.15);
+        }
+        .btn-submit-identitas {
+            padding: 14px 50px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(90deg, #e94560, #c0392b);
+            color: white;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        .btn-submit-identitas:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(233,69,96,0.35);
+        }
+        .btn-submit-identitas:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .error-msg {
+            color: #e74c3c;
+            font-size: 13px;
+            margin-top: 8px;
+            display: none;
+        }
+        .error-msg.show { display: block; }
+    </style>
+</head>
+<body>
+
+<div class="container" id="app">
+
+    <div class="start-screen" id="startScreen">
+        <div class="icon">📚</div>
+        <h1>Kuis <span>Kotoba</span></h1>
+        <p>Shokyuu 1 - 210 Soal (PG + Essay) 🎯</p>
+        
+        <div class="identitas-form">
+            <div class="form-group">
+                <label for="inputNama">👤 Nama Lengkap</label>
+                <input type="text" id="inputNama" placeholder="Masukkan nama Anda...">
+            </div>
+            <div class="form-group">
+                <label for="inputKelas">🏫 Kelas</label>
+                <input type="text" id="inputKelas" placeholder="Masukkan kelas Anda...">
+            </div>
+            <div id="errorIdentitas" class="error-msg">⚠️ Nama dan kelas harus diisi!</div>
+            <button class="btn-submit-identitas" id="btnMulai" onclick="submitIdentitas()">Mulai Kuis 🚀</button>
+        </div>
+        
+        <div class="rules" style="margin-top:15px;">
+            <li>📝 <strong>210 soal</strong> total (2 sesi)</li>
+            <li>🇮🇩→🇯🇵 <strong>Sesi 1:</strong> 105 soal (Pilihan Ganda) ⏱️ 10 detik</li>
+            <li>🇮🇩→🇯🇵 <strong>Sesi 2:</strong> 105 soal (Essay / Mengetik) ⏱️ 20 detik</li>
+            <li>✏️ Jawaban essay cukup <strong>hiragana</strong> saja</li>
+            <li>📊 Hasil otomatis tersimpan di Google Sheets</li>
+        </div>
+    </div>
+
+    <div id="quizScreen" class="hidden">
+        <div class="header">
+            <div class="title">📚 Kuis <span>210 Soal</span></div>
+            <div class="stats">
+                <div>✅ <span class="num" id="correctCount">0</span></div>
+                <div>📌 <span class="num" id="currentNum">1</span>/<span id="totalNum">210</span></div>
+            </div>
+        </div>
+        
+        <div class="session-badge" id="sessionBadge">
+            🇮🇩→🇯🇵 <span class="sub">Sesi 1 • PG</span>
+        </div>
+        
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="timer-container"><div class="timer" id="timerDisplay">10</div></div>
+        <div class="question-number" id="qNumber">Soal 1 dari 210</div>
+        <div class="session-info" id="sessionInfo">🇮🇩 Indonesia → 🇯🇵 Jepang (Pilihan Ganda)</div>
+        
+        <div class="question-text" id="questionText">
+            <span id="mainText">Ibu Rumah Tangga</span>
+        </div>
+        
+        <div class="options" id="optionsContainer"></div>
+        
+        <div class="essay-input-area" id="essayArea">
+            <label for="essayInput">
+                ✏️ Ketik jawaban dalam <strong>hiragana</strong> 
+                <span class="hiragana-only-badge">ひらがな</span>
+            </label>
+            <input type="text" id="essayInput" placeholder="Contoh: しゅふ" autocomplete="off">
+            <div class="essay-hint">💡 Tulis dalam hiragana saja (tanpa kanji). Contoh: しゅふ</div>
+            <button class="btn-submit-essay" id="btnSubmitEssay" onclick="submitEssay()">Kirim Jawaban ✅</button>
+        </div>
+        
+        <div class="feedback" id="feedback"></div>
+        <button class="btn-next" id="btnNext" onclick="nextQuestion()">Soal Berikutnya →</button>
+    </div>
+
+    <div id="transitionScreen" class="hidden">
+        <div class="session-transition">
+            <div class="big-icon">🔄</div>
+            <h3>Sesi 1 Selesai! 🎉</h3>
+            <p>Skor sementara: <strong id="tempScore">0</strong>/105</p>
+            <p style="margin-top:10px;">Siap untuk <strong>Sesi 2</strong>?<br>🇮🇩 Indonesia → 🇯🇵 Jepang <strong>(Essay)</strong></p>
+            <p style="font-size:14px;color:#888;">✏️ Ketik jawaban dalam <strong>hiragana</strong> saja ⏱️ 20 detik</p>
+            <button class="btn-continue" onclick="startSession2()">Lanjut Sesi 2 →</button>
+        </div>
+    </div>
+
+    <div class="result-screen" id="resultScreen">
+        <div class="score-circle"><div class="score-text"><span id="finalScore">0</span><small>/210</small></div></div>
+        <h2 id="resultTitle">Luar Biasa! 🌟</h2>
+        <p id="resultDesc">Kamu hebat dalam kosakata Shokyuu 1!</p>
+        <div style="display:flex;justify-content:center;gap:20px;margin:10px 0;font-size:14px;color:#555;flex-wrap:wrap;">
+            <span>🇮🇩→🇯🇵 (PG): <strong id="session1Score">0</strong>/105</span>
+            <span>🇮🇩→🇯🇵 (Essay): <strong id="session2Score">0</strong>/105</span>
+        </div>
+        <div class="wrong-list" id="wrongList"><div class="item">✅ Semua jawaban benar! 🎉</div></div>
+        <div style="margin-top:12px;font-size:14px;color:#2ecc71;">
+            ✅ Data telah disimpan ke Google Sheets
+        </div>
+        <button class="btn-restart" onclick="restartQuiz()">🔄 Ulangi Kuis</button>
+    </div>
+</div>
+
+<script>
+// ===== DATA SOAL PG (105 SOAL) =====
+const PG_QUESTIONS = [
+    { q: "Ibu Rumah Tangga", a: "主婦 (しゅふ)", b: "主夫 (しゅふ)", c: "しゅうふ", d: "しゅふう", answer: "a" },
+    { q: "Perawatan Lansia", a: "会議 (かいぎ)", b: "会話 (かいわ)", c: "介助 (かいじょ)", d: "介護 (かいご)", answer: "d" },
+    { q: "Terbiasa; betah", a: "慣れる (なれる)", b: "習う (ならう)", c: "何とか (なんとか)", d: "並ぶ (ならぶ)", answer: "a" },
+    { q: "Kenalan", a: "試合 (しあい)", b: "知り合い (しりあい)", c: "知る (しる)", d: "合う (あう)", answer: "b" },
+    { q: "Pas; Tepat", a: "けっこう", b: "少し (すこし)", c: "ちょうど", d: "ぐらい", answer: "c" },
+    { q: "Junior", a: "せんぱい", b: "こはい", c: "こうはい", d: "こうは", answer: "c" },
+    { q: "Belum", a: "けっこう", b: "まだ", c: "すぐ", d: "もう", answer: "b" },
+    { q: "Tahun Lalu", a: "去年 (きょねん)", b: "年 (とし)", c: "今年 (ことし)", d: "来年 (らいねん)", answer: "a" },
+    { q: "Senior", a: "せんぱい", b: "こはい", c: "こうはい", d: "こうは", answer: "a" },
+    { q: "Bulan Lalu", a: "来月 (らいげつ)", b: "今月 (こんげつ)", c: "今年 (ことし)", d: "先月 (せんげつ)", answer: "d" },
+    { q: "Perusahaan", a: "受付 (うけつけ)", b: "駅 (えき)", c: "会社 (かいしゃ)", d: "学校 (がっこう)", answer: "c" },
+    { q: "Berkumpul", a: "案内する (あんないする)", b: "集合する (しゅうごうする)", c: "待ち合わせする (まちあわせする)", d: "紹介する (しょうかいする)", answer: "b" },
+    { q: "Memandu", a: "紹介する (しょうかいする)", b: "仕事する (しごとする)", c: "案内する (あんないする)", d: "出かける (でかける)", answer: "c" },
+    { q: "Janjian bertemu", a: "集合 (しゅうごう)", b: "待ち合わせ (まちあわせ)", c: "道案内 (みちあんない)", d: "受付 (うけつけ)", answer: "b" },
+    { q: "Mulai", a: "終わる (おわる)", b: "止まる (とまる)", c: "着く (つく)", d: "始まる (はじまる)", answer: "d" },
+    { q: "Kecelakaan", a: "連絡 (れんらく)", b: "事故 (じこ)", c: "道に迷う (みちにまよう)", d: "落ちる (おちる)", answer: "b" },
+    { q: "Terlambat bangun; kesiangan", a: "遅刻する (ちこくする)", b: "止まる (とまる)", c: "寝ぼうする (ねぼうする)", d: "起きる (おきる)", answer: "c" },
+    { q: "Tersesat di jalan; salah jalan", a: "遅れる (おくれる)", b: "道に迷う (みちにまよう)", c: "寝る (ねる)", d: "分からない (わからない)", answer: "b" },
+    { q: "Waktu", a: "駅 (えき)", b: "事故 (じこ)", c: "時間 (じかん)", d: "連絡 (れんらく)", answer: "c" },
+    { q: "Bisbol", a: "プロレス", b: "野球 (やきゅう)", c: "ジョギング", d: "サッカー", answer: "b" },
+    { q: "Gymnasium/gedung olahraga publik", a: "市民 (しみん)", b: "動物園 (どうぶつえん)", c: "博物館 (はくぶつかん)", d: "市民体育館 (しみんたいいくかん)", answer: "d" },
+    { q: "Tidak cukup; kurang", a: "お腹がすく (おなかがすく)", b: "いまいち", c: "足りない (たりない)", d: "まだ", answer: "c" },
+    { q: "Tidak mungkin", a: "無理 (むり)", b: "やる", c: "難しい (むずかしい)", d: "つまらない", answer: "a" },
+    { q: "Bioskop", a: "映画館 (えいがかん)", b: "展覧会 (てんらんかい)", c: "ホラー映画 (ホラーえいが)", d: "カフェ", answer: "a" },
+    { q: "Sesuatu", a: "何か (なにか)", b: "このあと", c: "その前 (そのまえ)", d: "作品 (さくひん)", answer: "a" },
+    { q: "Bagus", a: "かわいい", b: "素晴らしい (すばらしい)", c: "すごく", d: "無理な (むりな)", answer: "b" },
+    { q: "Terkesan", a: "素晴らしい (すばらしい)", b: "難しい (むずかしい)", c: "感動する (かんどうする)", d: "分かる (わかる)", answer: "c" },
+    { q: "Pameran", a: "展覧会 (てんらんかい)", b: "博物館 (はくぶつかん)", c: "試合 (しあい)", d: "動物園 (どうぶつえん)", answer: "a" },
+    { q: "Bosan; membosankan", a: "いまいち", b: "退屈 (たいくつ)", c: "足りない (たりない)", d: "休む (やすむ)", answer: "b" },
+    { q: "Pandai / terampil", a: "自分で (じぶんで)", b: "上手 (じょうず)", c: "簡単 (かんたん)", d: "きれい", answer: "b" },
+    { q: "Mudah; gampang", a: "難しい (むずかしい)", b: "違う (ちがう)", c: "簡単 (かんたん)", d: "まだまだ", answer: "c" },
+    { q: "Serupa; Mirip", a: "同じ (おなじ)", b: "知っている (しっている)", c: "似ている (にている)", d: "違う (ちがう)", answer: "c" },
+    { q: "Mahir; pandai", a: "無料 (むりょう)", b: "苦手 (にがて)", c: "自信がある (じしんがある)", d: "得意 (とくい)", answer: "d" },
+    { q: "Tidak mahir; tidak pandai", a: "難しい (むずかしい)", b: "ゆうべ", c: "苦手 (にがて)", d: "無理 (むり)", answer: "c" },
+    { q: "Menghafal", a: "教える (おしえる)", b: "説明する (せつめいする)", c: "覚える (おぼえる)", d: "見せる (みせる)", answer: "c" },
+    { q: "Dokumen", a: "教科書 (きょうかしょ)", b: "練習 (れんしゅう)", c: "書類 (しょるい)", d: "紙 (かみ)", answer: "c" },
+    { q: "Tanggal, hari dan waktu", a: "曜日 (ようび)", b: "時間 (じかん)", c: "日時 (にちじ)", d: "毎月 (まいつき)", answer: "c" },
+    { q: "Ikut serta; berpartisipasi", a: "申し込み (もうしこみ)", b: "参加する (さんかする)", c: "興味がある (きょうみがある)", d: "用意 (ようい)", answer: "b" },
+    { q: "hobi", a: "音楽 (おんがく)", b: "写真 (しゃしん)", c: "趣味 (しゅみ)", d: "旅行 (りょこう)", answer: "c" },
+    { q: "bermain (alat musik)", a: "弾く (ひく)", b: "撮る (とる)", c: "話す (はなす)", d: "出かける (でかける)", answer: "a" },
+    { q: "bermacam-macam", a: "好きなこと (すきなこと)", b: "おしゃべり", c: "いろいろ", d: "特にない (とくにない)", answer: "c" },
+    { q: "sore hari", a: "毎週 (まいしゅう)", b: "毎朝 (まいあさ)", c: "そのあと", d: "夕方 (ゆうがた)", answer: "d" },
+    { q: "Gedung olahraga", a: "市役所 (しやくしょ)", b: "会社 (かいしゃ)", c: "体育館 (たいいくかん)", d: "野球場 (やきゅうじょう)", answer: "c" },
+    { q: "mempelajari", a: "教える (おしえる)", b: "習う (ならう)", c: "出かける (でかける)", d: "聞く (きく)", answer: "b" },
+    { q: "bincang-bincang; obrolan", a: "キャッチボール", b: "おしゃべり", c: "読む (よむ)", d: "話 (はなし)", answer: "b" },
+    { q: "setiap minggu", a: "毎日 (まいにち)", b: "今週 (こんしゅう)", c: "毎週 (まいしゅう)", d: "今日 (きょう)", answer: "c" },
+    { q: "setelah itu; kemudian", a: "このあと", b: "そのあと", c: "あのあと", d: "どのあと", answer: "b" },
+    { q: "delapan orang", a: "じゅうにん", b: "ろくにん", c: "ふたり", d: "はちにん", answer: "d" },
+    { q: "sejuk", a: "暖かい (あたたかい)", b: "暑い (あつい)", c: "寒い (さむい)", d: "涼しい (すずしい)", answer: "d" },
+    { q: "cerah; menjadi cerah", a: "曇る (くもる)", b: "鳴る (なる)", c: "吹く (ふく)", d: "晴れる (はれる)", answer: "d" },
+    { q: "cuacanya cerah; cuacanya baik", a: "雷 (かみなり)", b: "いい天気 (いてんき)", c: "くもり", d: "風 (かぜ)", answer: "b" },
+    { q: "berawan", a: "晴れ (はれ)", b: "くもり", c: "雨 (あめ)", d: "雷 (かみなり)", answer: "b" },
+    { q: "(angin) bertiup; meniup", a: "鳴る (なる)", b: "吹く (ふく)", c: "降る (ふる)", d: "晴れる (はれる)", answer: "b" },
+    { q: "Guntur", a: "台風 (たいふう)", b: "風 (かぜ)", c: "雷 (かみなり)", d: "雨 (あめ)", answer: "c" },
+    { q: "tadi malam", a: "夕方 (ゆうがた)", b: "夜中 (よなか)", c: "ゆうべ", d: "明日 (あした)", answer: "c" },
+    { q: "tengah malam", a: "夕方 (ゆうがた)", b: "夜 (よる)", c: "夜中 (よなか)", d: "ゆうべ", answer: "c" },
+    { q: "sepanjang hari", a: "今 (いま)", b: "1日 (いちにち)", c: "明日 (あした)", d: "昨日 (きのう)", answer: "b" },
+    { q: "ramai", a: "多い (おおい)", b: "優しい (やさしい)", c: "賑やか (にぎやか)", d: "便利 (べんり)", answer: "c" },
+    { q: "desa; pedesaan", a: "都会 (とかい)", b: "緑 (みどり)", c: "田舎 (いなか)", d: "町 (まち)", answer: "c" },
+    { q: "Berisik", a: "住みやすい (すみやすい)", b: "おもしろい", c: "優しい (やさしい)", d: "うるさい", answer: "d" },
+    { q: "ikut serta; berpartisipasi", a: "申し込み (もうしこみ)", b: "参加する (さんかする)", c: "興味がある (きょうみがある)", d: "用意する (よういする)", answer: "b" },
+    { q: "rasanya kental", a: "味が薄い (あじがうすい)", b: "味が濃い (あじがこい)", c: "味が辛い (あじがからい)", d: "味が甘い (あじがあまい)", answer: "b" },
+    { q: "kue", a: "お茶 (おちゃ)", b: "お菓子 (おかし)", c: "お酒 (おさけ)", d: "デザート", answer: "b" },
+    { q: "tanggal kedaluwarsa", a: "賞味期限 (しょうみきげん)", b: "保存方法 (ほぞんほうほう)", c: "乳成分 (にゅうせいぶん)", d: "消費期限 (しょうひきげん)", answer: "d" },
+    { q: "menaburkan", a: "掛ける (かける)", b: "混ぜる (まぜる)", c: "捨てる (すてる)", d: "注ぐ (そそぐ)", answer: "a" },
+    { q: "mengaduk", a: "入れる (いれる)", b: "使う (つかう)", c: "混ぜる (まぜる)", d: "焼く (やく)", answer: "c" },
+    { q: "menuangkan", a: "捨てる (すてる)", b: "注ぐ (そそぐ)", c: "入れる (いれる)", d: "掛ける (かける)", answer: "b" },
+    { q: "air mendidih", a: "お湯 (おゆ)", b: "スープ", c: "だし", d: "熱湯 (ねっとう)", answer: "d" },
+    { q: "mentah", a: "卵 (たまご)", b: "みかん", c: "焼く (やく)", d: "生 (なま)", answer: "d" },
+    { q: "rasanya hambar", a: "まずい", b: "うまい", c: "味が薄い (あじがうすい)", d: "味がすっぱい (あじがすっぱい)", answer: "c" },
+    { q: "nasi kepal khas Jepang", a: "から揚げ (からあげ)", b: "エビピラフ", c: "焼きそば (やきそば)", d: "お握り (おにぎり)", answer: "d" },
+    { q: "penyeberangan pejalan kaki", a: "角 (かど)", b: "橋 (はし)", c: "交差点 (こうさてん)", d: "横断歩道 (おうだんほどう)", answer: "d" },
+    { q: "lampu lalu lintas", a: "バス停 (バスてい)", b: "道案内 (みちあんない)", c: "交差点 (こうさてん)", d: "信号 (しんごう)", answer: "d" },
+    { q: "petunjuk arah", a: "道案内 (みちあんない)", b: "郵便局 (ゆうびんきょく)", c: "交番 (こうばん)", d: "信号 (しんごう)", answer: "a" },
+    { q: "lurus", a: "まっすぐ", b: "すぐ", c: "曲がる (まがる)", d: "そちら", answer: "a" },
+    { q: "kantor pos", a: "郵便局 (ゆうびんきょく)", b: "銀行 (ぎんこう)", c: "交番 (こうばん)", d: "デパート", answer: "a" },
+    { q: "museum", a: "郵便局 (ゆうびんきょく)", b: "博物館 (はくぶつかん)", c: "駐車場 (ちゅうしゃじょう)", d: "病院 (びょういん)", answer: "b" },
+    { q: "pos polisi", a: "博物館 (はくぶつかん)", b: "郵便局 (ゆうびんきょく)", c: "交番 (こうばん)", d: "神社 (じんじゃ)", answer: "c" },
+    { q: "Rumah Sakit", a: "高校 (こうこう)", b: "銀行 (ぎんこう)", c: "病院 (びょういん)", d: "博物館 (はくぶつかん)", answer: "c" },
+    { q: "Kuil Shinto", a: "お寺 (おてら)", b: "学校 (がっこう)", c: "博物館 (はくぶつかん)", d: "神社 (じんじゃ)", answer: "d" },
+    { q: "menyala (lampu menyala)", a: "電気がする (でんきがする)", b: "電気がつく (でんきがつく)", c: "電気がとる (でんきがとる)", d: "電気が消える (でんきがきえる)", answer: "b" },
+    { q: "menghubungi", a: "電話する (でんわする)", b: "再起動する (さいきどうする)", c: "連絡する (れんらくする)", d: "お知らせする (おしらせする)", answer: "c" },
+    { q: "untuk saat ini; sementara ini", a: "できる", b: "できるだけ", c: "もうすぐ", d: "とりあえず", answer: "d" },
+    { q: "sedapat mungkin", a: "とりあえず", b: "できる", c: "できるだけ", d: "もうすぐ", answer: "c" },
+    { q: "mengembalikan", a: "終わる (おわる)", b: "止まる (とまる)", c: "戻す (もどす)", d: "準備する (じゅんびする)", answer: "c" },
+    { q: "menata; menyusun", a: "置く (おく)", b: "開ける (あける)", c: "並べる (ならべる)", d: "準備する (じゅんびする)", answer: "c" },
+    { q: "meletakkan; menaruh", a: "セッティング", b: "置く (おく)", c: "入れる (いれる)", d: "並べる (ならべる)", answer: "b" },
+    { q: "meminta; memesan", a: "準備する (じゅんびする)", b: "連絡する (れんらくする)", c: "頼む (たのむ)", d: "注意する (ちゅういする)", answer: "c" },
+    { q: "berhalangan", a: "都合が悪い (つごうがわるい)", b: "音がする (おとがする)", c: "再起動する (さいきどうする)", d: "戻す (もどす)", answer: "a" },
+    { q: "memperhatikan", a: "準備する (じゅんびする)", b: "動く (うごく)", c: "連絡する (れんらくする)", d: "注意する (ちゅういする)", answer: "d" },
+    { q: "mencari", a: "説明する (せつめいする)", b: "探す (さがす)", c: "間違える (まちがえる)", d: "貸す (かす)", answer: "b" },
+    { q: "membayar", a: "紹介する (しょうかいする)", b: "参加する (さんかする)", c: "払う (はらう)", d: "かかる", answer: "c" },
+    { q: "tertarik", a: "用意する (よういする)", b: "申込書 (もうしこみしょ)", c: "見学 (けんがく)", d: "興味がある (きょうみがある)", answer: "d" },
+    { q: "Menari", a: "歌う (うたう)", b: "踊る (おどる)", c: "登る (のぼる)", d: "走る (はしる)", answer: "b" },
+    { q: "Memajang", a: "飾る (かざる)", b: "アクセサリー", c: "ネクタイ", d: "送別会 (そうべつかい)", answer: "a" },
+    { q: "Lupa", a: "思う (おもう)", b: "忘れる (わすれる)", c: "確認 (かくにん)", d: "認定 (にんてい)", answer: "b" },
+    { q: "Pulang ke negara asal", a: "帰国 (きこく)", b: "帰る (かえる)", c: "国 (くに)", d: "来ます (きます)", answer: "a" },
+    { q: "Anggaran", a: "お金 (おかね)", b: "予算 (よさん)", c: "残る (のこる)", d: "予定 (よてい)", answer: "b" },
+    { q: "Jenis Kelamin", a: "名前 (なまえ)", b: "性別 (せいべつ)", c: "住所 (じゅうしょ)", d: "年齢 (ねんれい)", answer: "b" },
+    { q: "Orang Tua", a: "子供 (こども)", b: "兄弟 (きょうだい)", c: "両親 (りょうしん)", d: "友達 (ともだち)", answer: "c" },
+    { q: "Peserta", a: "参加者 (さんかしゃ)", b: "見学者 (けんがくしゃ)", c: "観客 (かんきゃく)", d: "店員 (てんいん)", answer: "a" },
+    { q: "Perayaan", a: "会議 (かいぎ)", b: "勉強 (べんきょう)", c: "試合 (しあい)", d: "お祝い (おいわい)", answer: "d" },
+    { q: "Semua", a: "全部 (ぜんぶ)", b: "半分 (はんぶん)", c: "少し (すこし)", d: "多い (おおい)", answer: "a" },
+    { q: "Kesehatan", a: "健康 (けんこう)", b: "運動 (うんどう)", c: "体力 (たいりょく)", d: "疲労 (ひろう)", answer: "a" },
+    { q: "Olahraga", a: "健康 (けんこう)", b: "運動 (うんどう)", c: "スポーツ", d: "トレーニング", answer: "b" }
+];
+
+// ===== DATA SOAL ESSAY (105 SOAL) - Soal INDONESIA, Jawaban HIRAGANA =====
+const ESSAY_QUESTIONS = [
+    { q: "Ibu Rumah Tangga", answer: "しゅふ" },
+    { q: "Perawatan Lansia", answer: "かいご" },
+    { q: "Terbiasa; betah", answer: "なれる" },
+    { q: "Kenalan", answer: "しりあい" },
+    { q: "Pas; Tepat", answer: "ちょうど" },
+    { q: "Junior", answer: "こうはい" },
+    { q: "Belum", answer: "まだ" },
+    { q: "Tahun Lalu", answer: "きょねん" },
+    { q: "Senior", answer: "せんぱい" },
+    { q: "Bulan Lalu", answer: "せんげつ" },
+    { q: "Perusahaan", answer: "かいしゃ" },
+    { q: "Berkumpul", answer: "しゅうごうする" },
+    { q: "Memandu", answer: "あんないする" },
+    { q: "Janjian bertemu", answer: "まちあわせ" },
+    { q: "Mulai", answer: "はじまる" },
+    { q: "Kecelakaan", answer: "じこ" },
+    { q: "Terlambat bangun; kesiangan", answer: "ねぼうする" },
+    { q: "Tersesat di jalan; salah jalan", answer: "みちにまよう" },
+    { q: "Waktu", answer: "じかん" },
+    { q: "Bisbol", answer: "やきゅう" },
+    { q: "Gymnasium/gedung olahraga publik", answer: "しみんたいいくかん" },
+    { q: "Tidak cukup; kurang", answer: "たりない" },
+    { q: "Tidak mungkin", answer: "むり" },
+    { q: "Bioskop", answer: "えいがかん" },
+    { q: "Sesuatu", answer: "なにか" },
+    { q: "Bagus", answer: "すばらしい" },
+    { q: "Terkesan", answer: "かんどうする" },
+    { q: "Pameran", answer: "てんらんかい" },
+    { q: "Bosan; membosankan", answer: "たいくつ" },
+    { q: "Pandai / terampil", answer: "じょうず" },
+    { q: "Mudah; gampang", answer: "かんたん" },
+    { q: "Serupa; Mirip", answer: "にている" },
+    { q: "Mahir; pandai", answer: "とくい" },
+    { q: "Tidak mahir; tidak pandai", answer: "にがて" },
+    { q: "Menghafal", answer: "おぼえる" },
+    { q: "Dokumen", answer: "しょるい" },
+    { q: "Tanggal, hari dan waktu", answer: "にちじ" },
+    { q: "Ikut serta; berpartisipasi", answer: "さんかする" },
+    { q: "hobi", answer: "しゅみ" },
+    { q: "bermain (alat musik)", answer: "ひく" },
+    { q: "bermacam-macam", answer: "いろいろ" },
+    { q: "sore hari", answer: "ゆうがた" },
+    { q: "Gedung olahraga", answer: "たいいくかん" },
+    { q: "mempelajari", answer: "ならう" },
+    { q: "bincang-bincang; obrolan", answer: "おしゃべり" },
+    { q: "setiap minggu", answer: "まいしゅう" },
+    { q: "setelah itu; kemudian", answer: "そのあと" },
+    { q: "delapan orang", answer: "はちにん" },
+    { q: "sejuk", answer: "すずしい" },
+    { q: "cerah; menjadi cerah", answer: "はれる" },
+    { q: "cuacanya cerah; cuacanya baik", answer: "いてんき" },
+    { q: "berawan", answer: "くもり" },
+    { q: "(angin) bertiup; meniup", answer: "ふく" },
+    { q: "Guntur", answer: "かみなり" },
+    { q: "tadi malam", answer: "ゆうべ" },
+    { q: "tengah malam", answer: "よなか" },
+    { q: "sepanjang hari", answer: "いちにち" },
+    { q: "ramai", answer: "にぎやか" },
+    { q: "desa; pedesaan", answer: "いなか" },
+    { q: "Bersih", answer: "すみやすい" },
+    { q: "ikut serta; berpartisipasi", answer: "さんかする" },
+    { q: "rasanya kental", answer: "あじがこい" },
+    { q: "kue", answer: "おかし" },
+    { q: "tanggal kedaluwarsa", answer: "しょうみきげん" },
+    { q: "menaburkan", answer: "かける" },
+    { q: "mengaduk", answer: "まぜる" },
+    { q: "menuangkan", answer: "そそぐ" },
+    { q: "air mendidih", answer: "ねっとう" },
+    { q: "mentah", answer: "なま" },
+    { q: "rasanya hambar", answer: "あじがうすい" },
+    { q: "nasi kepal khas Jepang", answer: "おにぎり" },
+    { q: "penyeberangan pejalan kaki", answer: "おうだんほどう" },
+    { q: "lampu lalu lintas", answer: "しんごう" },
+    { q: "petunjuk arah", answer: "みちあんない" },
+    { q: "lurus", answer: "まっすぐ" },
+    { q: "kantor pos", answer: "ゆうびんきょく" },
+    { q: "museum", answer: "はくぶつかん" },
+    { q: "pos polisi", answer: "こうばん" },
+    { q: "Rumah Sakit", answer: "びょういん" },
+    { q: "Kuil Shinto", answer: "じんじゃ" },
+    { q: "menyala (lampu menyala)", answer: "でんきがつく" },
+    { q: "menghubungi", answer: "れんらくする" },
+    { q: "untuk saat ini; sementara ini", answer: "とりあえず" },
+    { q: "sedapat mungkin", answer: "できるだけ" },
+    { q: "mengembalikan", answer: "もどす" },
+    { q: "menata; menyusun", answer: "ならべる" },
+    { q: "meletakkan; menaruh", answer: "おく" },
+    { q: "meminta; memesan", answer: "たのむ" },
+    { q: "berhalangan", answer: "つごうがわるい" },
+    { q: "memperhatikan", answer: "ちゅういする" },
+    { q: "mencari", answer: "さがす" },
+    { q: "membayar", answer: "はらう" },
+    { q: "tertarik", answer: "きょうみがある" },
+    { q: "Menari", answer: "おどる" },
+    { q: "Memajang", answer: "かざる" },
+    { q: "Lupa", answer: "わすれる" },
+    { q: "Pulang ke negara asal", answer: "きこく" },
+    { q: "Anggaran", answer: "よさん" },
+    { q: "Jenis Kelamin", answer: "せいべつ" },
+    { q: "Orang Tua", answer: "りょうしん" },
+    { q: "Peserta", answer: "さんかしゃ" },
+    { q: "Perayaan", answer: "おいわい" },
+    { q: "Semua", answer: "ぜんぶ" },
+    { q: "Kesehatan", answer: "けんこう" },
+    { q: "Olahraga", answer: "うんどう" }
+];
+
+// ===== VARIABLES =====
+let questions = [];
+let currentIndex = 0;
+let score = 0;
+let session1Score = 0;
+let session2Score = 0;
+let timer = 10;
+let timerInterval = null;
+let isAnswered = false;
+let wrongAnswers = [];
+let currentSession = 1;
+const TOTAL = 210;
+const PER_SESSION = 105;
+let userNama = '';
+let userKelas = '';
+
+// ===== GOOGLE APPS SCRIPT URL =====
+// ★★★ GANTI URL DI BAWAH INI DENGAN URL DEPLOY ANDA ★★★
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxcyG5HJMtK0ZCMDyP1rFmXwJrxQpY5hOHOwIYU66h6cbxit_cKBJK9nuohzxDk28o/exec';
+
+// ===== DOM =====
+const startScreen = document.getElementById('startScreen');
+const quizScreen = document.getElementById('quizScreen');
+const transitionScreen = document.getElementById('transitionScreen');
+const resultScreen = document.getElementById('resultScreen');
+const mainText = document.getElementById('mainText');
+const optionsContainer = document.getElementById('optionsContainer');
+const essayArea = document.getElementById('essayArea');
+const essayInput = document.getElementById('essayInput');
+const btnSubmitEssay = document.getElementById('btnSubmitEssay');
+const feedback = document.getElementById('feedback');
+const btnNext = document.getElementById('btnNext');
+const timerDisplay = document.getElementById('timerDisplay');
+const correctCount = document.getElementById('correctCount');
+const currentNum = document.getElementById('currentNum');
+const totalNum = document.getElementById('totalNum');
+const progressFill = document.getElementById('progressFill');
+const qNumber = document.getElementById('qNumber');
+const finalScore = document.getElementById('finalScore');
+const resultTitle = document.getElementById('resultTitle');
+const resultDesc = document.getElementById('resultDesc');
+const wrongList = document.getElementById('wrongList');
+const sessionBadge = document.getElementById('sessionBadge');
+const sessionInfo = document.getElementById('sessionInfo');
+const tempScore = document.getElementById('tempScore');
+const session1ScoreEl = document.getElementById('session1Score');
+const session2ScoreEl = document.getElementById('session2Score');
+const inputNama = document.getElementById('inputNama');
+const inputKelas = document.getElementById('inputKelas');
+const btnMulai = document.getElementById('btnMulai');
+const errorIdentitas = document.getElementById('errorIdentitas');
+
+function submitIdentitas() {
+    const nama = inputNama.value.trim();
+    const kelas = inputKelas.value.trim();
+    
+    if (nama === '' || kelas === '') {
+        errorIdentitas.classList.add('show');
+        return;
+    }
+    
+    errorIdentitas.classList.remove('show');
+    userNama = nama;
+    userKelas = kelas;
+    btnMulai.disabled = true;
+    btnMulai.textContent = '⏳ Memuat...';
+    
+    setTimeout(() => {
+        startQuiz();
+    }, 500);
+}
+
+function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+}
+
+function buildQuestions() {
+    const shuffledPg = shuffle([...PG_QUESTIONS]);
+    const shuffledEssay = shuffle([...ESSAY_QUESTIONS]);
+    const sesi1 = shuffledPg.map(q => ({ ...q, mode: 'pg' }));
+    const sesi2 = shuffledEssay.map(q => ({ ...q, mode: 'essay' }));
+    return [...sesi1, ...sesi2];
+}
+
+function loadQuestion() {
+    if (currentIndex >= questions.length) { endQuiz(); return; }
+
+    const q = questions[currentIndex];
+    const isSesi2 = currentIndex >= PER_SESSION;
+    currentSession = isSesi2 ? 2 : 1;
+    
+    essayInput.value = '';
+    essayInput.className = '';
+    essayInput.disabled = false;
+    btnSubmitEssay.disabled = false;
+    
+    optionsContainer.style.display = 'grid';
+    essayArea.classList.remove('show');
+    btnSubmitEssay.style.display = 'none';
+    
+    timer = isSesi2 ? 20 : 10;
+    timerDisplay.textContent = timer;
+    timerDisplay.classList.remove('warning');
+
+    if (isSesi2) {
+        sessionBadge.innerHTML = '🇮🇩→🇯🇵 <span class="sub">Sesi 2 • Essay</span>';
+        sessionBadge.className = 'session-badge essay';
+        sessionInfo.textContent = '🇮🇩 Indonesia → 🇯🇵 Jepang (Ketik hiragana) ⏱️ 20 detik';
+        mainText.innerHTML = `<span class="ind">${q.q}</span>`;
+        optionsContainer.style.display = 'none';
+        essayArea.classList.add('show');
+        btnSubmitEssay.style.display = 'block';
+        essayInput.placeholder = 'Tulis jawaban dalam hiragana...';
+        essayInput.focus();
+        essayInput.onkeydown = (e) => {
+            if (e.key === 'Enter' && !isAnswered) {
+                e.preventDefault();
+                submitEssay();
+            }
+        };
+    } else {
+        sessionBadge.innerHTML = '🇮🇩→🇯🇵 <span class="sub">Sesi 1 • PG</span>';
+        sessionBadge.className = 'session-badge';
+        sessionInfo.textContent = '🇮🇩 Indonesia → 🇯🇵 Jepang (Pilih jawaban) ⏱️ 10 detik';
+        mainText.innerHTML = `<span class="ind">${q.q}</span>`;
+        const opts = shuffle([q.a, q.b, q.c, q.d]);
+        optionsContainer.innerHTML = '';
+        optionsContainer.style.display = 'grid';
+        opts.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.textContent = opt;
+            btn.dataset.value = opt;
+            btn.onclick = () => selectOption(btn, opt, q);
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    qNumber.textContent = `Soal ${currentIndex + 1} dari ${TOTAL}`;
+    currentNum.textContent = currentIndex + 1;
+    totalNum.textContent = TOTAL;
+    progressFill.style.width = ((currentIndex) / TOTAL * 100) + '%';
+
+    isAnswered = false;
+    feedback.className = 'feedback';
+    feedback.style.display = 'none';
+    btnNext.style.display = 'none';
+
+    clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+        timer--;
+        timerDisplay.textContent = timer;
+        if (timer <= 3) timerDisplay.classList.add('warning');
+        if (timer <= 0) {
+            clearInterval(timerInterval);
+            if (!isAnswered) {
+                isAnswered = true;
+                if (currentIndex >= PER_SESSION) {
+                    const correctAns = q.answer;
+                    essayInput.disabled = true;
+                    btnSubmitEssay.disabled = true;
+                    essayInput.className = 'wrong';
+                    feedback.className = 'feedback show wrong';
+                    feedback.textContent = `⏰ Waktu habis! Jawaban: ${correctAns}`;
+                    feedback.style.display = 'block';
+                    wrongAnswers.push({ question: q, yourAnswer: '(tidak dijawab)', correct: correctAns, mode: 'essay' });
+                    btnNext.style.display = 'block';
+                } else {
+                    const btns = document.querySelectorAll('.option-btn');
+                    let correctAns = q[ q.answer ];
+                    btns.forEach(b => { b.classList.add('disabled'); if (b.dataset.value === correctAns) b.classList.add('show-correct'); });
+                    feedback.className = 'feedback show wrong';
+                    feedback.textContent = `⏰ Waktu habis! Jawaban: ${correctAns}`;
+                    feedback.style.display = 'block';
+                    wrongAnswers.push({ question: q, yourAnswer: '(tidak dijawab)', correct: correctAns, mode: 'pg' });
+                    btnNext.style.display = 'block';
+                }
+            }
+        }
+    }, 1000);
+}
+
+function selectOption(btn, selected, q) {
+    if (isAnswered) return;
+    isAnswered = true;
+    clearInterval(timerInterval);
+    timerDisplay.classList.remove('warning');
+    const btns = document.querySelectorAll('.option-btn');
+    btns.forEach(b => b.classList.add('disabled'));
+    const correctAns = q[ q.answer ];
+    if (selected === correctAns) {
+        btn.classList.add('correct');
+        score++;
+        correctCount.textContent = score;
+        feedback.className = 'feedback show correct';
+        feedback.textContent = '✅ Benar!';
+    } else {
+        btn.classList.add('wrong');
+        btns.forEach(b => { if (b.dataset.value === correctAns) b.classList.add('show-correct'); });
+        feedback.className = 'feedback show wrong';
+        feedback.textContent = '❌ Salah! Jawaban: ' + correctAns;
+        wrongAnswers.push({ question: q, yourAnswer: selected, correct: correctAns, mode: 'pg' });
+    }
+    feedback.style.display = 'block';
+    btnNext.style.display = 'block';
+}
+
+function submitEssay() {
+    if (isAnswered) return;
+    const q = questions[currentIndex];
+    const userAnswer = essayInput.value.trim();
+    const correctAns = q.answer;
+    if (userAnswer === '') {
+        feedback.className = 'feedback show wrong';
+        feedback.textContent = '⚠️ Silakan tulis jawaban terlebih dahulu!';
+        feedback.style.display = 'block';
+        return;
+    }
+    isAnswered = true;
+    clearInterval(timerInterval);
+    timerDisplay.classList.remove('warning');
+    essayInput.disabled = true;
+    btnSubmitEssay.disabled = true;
+    const normalize = (str) => str.replace(/\s+/g, '').toLowerCase().trim();
+    const isCorrect = normalize(userAnswer) === normalize(correctAns);
+    if (isCorrect) {
+        essayInput.className = 'correct';
+        score++;
+        correctCount.textContent = score;
+        feedback.className = 'feedback show correct';
+        feedback.textContent = `✅ Benar! Jawaban: ${correctAns}`;
+    } else {
+        essayInput.className = 'wrong';
+        feedback.className = 'feedback show wrong';
+        feedback.textContent = `❌ Salah! Jawaban yang benar: ${correctAns}`;
+        wrongAnswers.push({ question: q, yourAnswer: userAnswer || '(kosong)', correct: correctAns, mode: 'essay' });
+    }
+    feedback.style.display = 'block';
+    btnNext.style.display = 'block';
+}
+
+function nextQuestion() {
+    currentIndex++;
+    if (currentIndex === PER_SESSION) {
+        session1Score = score;
+        quizScreen.classList.add('hidden');
+        transitionScreen.classList.remove('hidden');
+        tempScore.textContent = score;
+        return;
+    }
+    if (currentIndex >= questions.length) { endQuiz(); } else { loadQuestion(); }
+}
+
+function startSession2() {
+    transitionScreen.classList.add('hidden');
+    quizScreen.classList.remove('hidden');
+    loadQuestion();
+}
+
+function endQuiz() {
+    clearInterval(timerInterval);
+    session2Score = score - session1Score;
+    quizScreen.classList.add('hidden');
+    resultScreen.style.display = 'block';
+    finalScore.textContent = score;
+    session1ScoreEl.textContent = session1Score;
+    session2ScoreEl.textContent = session2Score;
+
+    const pct = (score / TOTAL) * 100;
+    let title, desc;
+    if (pct === 100) { title = '🏆 Sempurna!'; desc = 'Kamu menguasai semua kosakata!'; }
+    else if (pct >= 80) { title = '🌟 Sangat Bagus!'; desc = 'Kamu sangat paham kosakata!'; }
+    else if (pct >= 60) { title = '👍 Cukup Baik!'; desc = 'Terus belajar, semangat!'; }
+    else if (pct >= 40) { title = '📖 Terus Belajar!'; desc = 'Jangan menyerah, coba lagi!'; }
+    else { title = '💪 Semangat!'; desc = 'Coba lagi, pasti bisa!'; }
+    resultTitle.textContent = title;
+    resultDesc.textContent = desc;
+
+    wrongList.innerHTML = '';
+    if (wrongAnswers.length === 0) {
+        wrongList.innerHTML = '<div class="item">✅ Semua jawaban benar! 🎉</div>';
+    } else {
+        wrongList.innerHTML = `<div style="font-weight:600;margin-bottom:6px;color:#e94560;">❌ ${wrongAnswers.length} salah:</div>`;
+        let hasSesi1 = false, hasSesi2 = false;
+        wrongAnswers.forEach((w) => {
+            const isSesi2 = w.mode === 'essay';
+            if (!hasSesi1 && !isSesi2) {
+                hasSesi1 = true;
+                const div = document.createElement('div');
+                div.className = 'session-divider';
+                div.textContent = '🇮🇩→🇯🇵 Sesi 1 (Pilihan Ganda)';
+                wrongList.appendChild(div);
+            }
+            if (!hasSesi2 && isSesi2) {
+                hasSesi2 = true;
+                const div = document.createElement('div');
+                div.className = 'session-divider';
+                div.textContent = '🇮🇩→🇯🇵 Sesi 2 (Essay)';
+                wrongList.appendChild(div);
+            }
+            const div = document.createElement('div');
+            div.className = 'item';
+            const modeLabel = isSesi2 ? '✏️ Essay' : '🔘 PG';
+            div.innerHTML = `<strong>[${modeLabel}]</strong> ${w.question.q}<br><span style="color:#e74c3c;">Kamu: ${w.yourAnswer}</span> | <span style="color:#2ecc71;">Benar: ${w.correct}</span>`;
+            wrongList.appendChild(div);
+        });
+    }
+
+    kirimData();
+}
+
+function kirimData() {
+    const data = {
+        Bab: "Kuis Campuran - 210 Soal",
+        Nama: userNama,
+        Kelas: userKelas,
+        Skor: score,
+        Total: TOTAL,
+        PG_Benar: session1Score,
+        Essay_Benar: session2Score,
+        Jawaban_Salah: wrongAnswers.map(w => w.correct).join('; ') || 'Tidak ada'
+    };
+
+    fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+    }).catch(err => console.log('Error:', err));
+}
+
+function startQuiz() {
+    questions = buildQuestions();
+    currentIndex = 0;
+    score = 0;
+    session1Score = 0;
+    session2Score = 0;
+    wrongAnswers = [];
+    correctCount.textContent = '0';
+    startScreen.classList.add('hidden');
+    quizScreen.classList.remove('hidden');
+    transitionScreen.classList.add('hidden');
+    resultScreen.style.display = 'none';
+    loadQuestion();
+}
+
+function restartQuiz() {
+    resultScreen.style.display = 'none';
+    startScreen.classList.remove('hidden');
+    quizScreen.classList.add('hidden');
+    transitionScreen.classList.add('hidden');
+    score = 0;
+    currentIndex = 0;
+    wrongAnswers = [];
+    correctCount.textContent = '0';
+    clearInterval(timerInterval);
+    inputNama.value = '';
+    inputKelas.value = '';
+    userNama = '';
+    userKelas = '';
+    btnMulai.disabled = false;
+    btnMulai.textContent = 'Mulai Kuis 🚀';
+}
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && !essayArea.classList.contains('hidden') && !isAnswered) {
+        if (document.activeElement === essayInput) {
+            e.preventDefault();
+            submitEssay();
+        }
+    }
+});
+</script>
+
+</body>
+</html>
